@@ -4,162 +4,153 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RENDERFLOW MUSIC - Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box}
-:root{--bg:#04120a;--panel:rgba(10,30,18,0.6);--card:rgba(255,255,255,0.08);--text:#fff;--muted:rgba(255,255,255,0.65);--border:rgba(255,255,255,0.16);--green:#1ed760;--gold:#ffd700}
-body.light{--bg:#f2fbf4;--panel:rgba(255,255,255,0.7);--card:rgba(255,255,255,0.85);--text:#0a1f12;--muted:#5a6b60;--border:rgba(0,100,50,0.12);--green:#00a651}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);padding:16px}
-.liquid-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
-.blob{position:absolute;border-radius:50%;filter:blur(80px)}
-.blob1{width:420px;height:420px;background:#1ed760;opacity:0.5;top:-100px;left:-80px;animation:f1 14s ease-in-out infinite}
-.blob2{width:360px;height:360px;background:#00c853;opacity:0.35;bottom:-80px;right:-80px;animation:f1 16s ease-in-out infinite reverse}
-@keyframes f1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.15)}}
-.wrap{max-width:760px;margin:0 auto}
-.glass{background:var(--panel);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:24px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.3)}
-h1{margin:0;font-size:22px} h1 span{color:var(--green)}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-a{color:inherit;text-decoration:none}
-.btn{border:none;border-radius:99px;padding:11px 18px;font-weight:800;cursor:pointer;transition:0.2s}
-.btn:hover{transform:translateY(-2px) scale(1.02)}.btn:active{transform:scale(0.94)}
-.btn-green{background:var(--green);color:#000}.btn-dark{background:rgba(128,128,128,0.25);color:var(--text)}
-.btn-wa{background:#25D366;color:#fff}
-input,select{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;outline:none;margin:6px 0}
-input:focus{border-color:var(--green)}
-.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{flex:1;padding:11px;border:none;border-radius:99px;background:var(--card);color:var(--text);font-weight:800;cursor:pointer}
-.tabs button.active{background:var(--green);color:#000}
-.search-row{display:flex;gap:8px}.search-row input{flex:1}
-.result{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--border);margin:8px 0}
-.result:hover{border-color:var(--green)}.result img{width:96px;height:60px;object-fit:cover;border-radius:10px;flex-shrink:0}
-.result b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.result small{color:var(--muted);font-size:11px}
-.result .add{margin-left:auto;background:var(--green);color:#000;border:none;border-radius:99px;padding:8px 14px;font-weight:900;cursor:pointer;flex-shrink:0;white-space:nowrap}
-.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--border);margin:8px 0}
-.item img{width:60px;height:60px;object-fit:cover;border-radius:12px}.item b{display:block;font-size:13px}.item small{color:var(--muted);font-size:11px}
-.del{background:#ff5252;color:white;border:none;border-radius:99px;padding:7px 12px;cursor:pointer;margin-left:auto;font-weight:800}
-.msg{font-size:13px;font-weight:700;min-height:18px;margin-top:6px}.ok{color:#1ed760}.bad{color:#ff6b6b}
-.design-by{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,215,0,0.10);border:1px solid rgba(255,215,0,0.3);padding:12px;border-radius:99px;margin:16px auto 6px;max-width:340px}
-.design-by img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
-.design-by b{color:var(--gold);font-size:14px;display:block;text-align:left}.design-by span{font-size:11px;color:var(--muted);display:block;text-align:left}
-.rf-footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding:6px 0 10px}
+*{box-sizing:border-box;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120a;color:#fff;padding:16px}
+.glass{background:rgba(10,30,18,0.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.15);border-radius:22px;padding:20px;max-width:700px;margin:0 auto}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;outline:none;margin:6px 0}
+input::placeholder{color:rgba(255,255,255,0.5)}
+select option{color:#000}
+.btn{border:none;border-radius:99px;padding:13px;font-weight:900;cursor:pointer;width:100%;font-size:14px}
+.btn-green{background:#1ed760;color:#000}
+.btn-red{background:#ef4444;color:#fff}
+.btn-dark{background:rgba(255,255,255,0.15);color:#fff}
+.row{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:12px;margin:8px 0;display:flex;gap:12px;align-items:center}
+.row img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+.row b{display:block}.row small{color:rgba(255,255,255,0.65)}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0f172a,#052e16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 0.5s}
+#splash.hide{opacity:0;visibility:hidden}
+.splash-bar{width:180px;height:5px;background:rgba(255,255,255,0.2);border-radius:99px;overflow:hidden}
+.splash-bar i{display:block;height:100%;width:0;background:#1ed760;animation:load 1.4s ease forwards}
+@keyframes load{to{width:100%}}
+#loginBox{animation:pop 0.5s ease both}
+@keyframes pop{from{transform:scale(0.95) translateY(10px);opacity:0}to{transform:scale(1);opacity:1}}
+#loginBox.shake{animation:shake 0.5s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
-<div class="liquid-bg"><div class="blob blob1"></div><div class="blob blob2"></div></div>
-<div class="wrap">
-  <div class="glass">
-    <div class="topbar">
-      <h1>RENDERFLOW <span>MUSIC - Admin</span></h1>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-dark" onclick="toggleTheme()">Dark / Light</button><a href="https://wa.me/94775979930" target="_blank"><button class="btn btn-wa">WhatsApp</button></a><a href="index.html"><button class="btn btn-dark">Main Site</button></a><a href="music.html"><button class="btn btn-green">Back to Music</button></a></div>
-    </div>
-    <p style="color:var(--muted);font-size:13px;margin:8px 0 0">සින්දුවේ නම search කරලා, Add ඔබන්න - Title, Photo auto ගන්නවා.<br>Auto Search වැඩ නොකලොත්, YouTube Link එක paste කරන්න - ඒක 100% වැඩ කරනවා.</p>
-    <div class="tabs"><button id="tabSearch" class="active" onclick="showTab('search')">Search කරලා Add</button><button id="tabManual" onclick="showTab('manual')">Manual / Link</button><button id="tabList" onclick="showTab('list')">List (<span id="count">0</span>)</button></div>
-    <div id="panelSearch">
-      <label style="font-size:12px;font-weight:800">සින්දුව / Playlist එක Search කරන්න</label>
-      <div class="search-row"><input id="q" placeholder="Ex: Kasun Kalhara - Adare..." onkeydown="if(event.key==='Enter') doSearch()"><button class="btn btn-green" onclick="doSearch()" style="white-space:nowrap" id="searchBtn">Search</button></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><select id="searchType" style="flex:1"><option value="video">Single Song - Video</option><option value="playlist">Playlist</option></select><select id="searchCat" style="flex:1"><option value="Sinhala">Sinhala</option><option value="Chill">Chill</option><option value="Pop">Pop</option><option value="Party">Party</option><option value="Old">Old Hits</option></select></div>
-      <div class="msg" id="searchMsg"></div><div id="results"></div>
-      <div id="fallbackBox" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;margin-top:10px"><p style="margin:0 0 10px;font-weight:700">Auto Search වැඩ කරේ නෑ - මේ විදිහට කරන්න (30 sec)</p><button class="btn btn-green" id="ytOpenBtn">YouTube එකේ Search කරන්න</button><p style="font-size:12px;color:var(--muted);margin-top:10px">1. YouTube එකෙන් සින්දුව හොයන්න<br>2. Share &gt; Copy link<br>3. පහළ Manual Tab එකේ paste කරලා Save කරන්න</p><button class="btn btn-dark" onclick="showTab('manual');document.getElementById('mName').value=document.getElementById('q').value">Manual Tab එකට යන්න</button><div style="margin-top:12px"><label style="font-size:12px;font-weight:800">හෝ - YouTube Link එක මෙතනම paste කරන්න</label><input id="quickLink" placeholder="https://youtube.com/watch?v=..."><button class="btn btn-green" onclick="addFromQuickLink()" style="width:100%;margin-top:6px">Link එකෙන් Add කරන්න</button></div></div>
-    </div>
-    <div id="panelManual" style="display:none">
-      <label style="font-size:12px;font-weight:800">Playlist / Video Name</label><input id="mName" placeholder="Ex: Kasun Kalhara - Adare">
-      <label style="font-size:12px;font-weight:800">Artist</label><input id="mArtist" placeholder="Ex: Kasun Kalhara">
-      <label style="font-size:12px;font-weight:800">YouTube Link / ID - මෙතන paste කරන්න</label><input id="mLink" placeholder="https://youtube.com/watch?v=... හෝ Playlist link" oninput="autoFillFromLink()">
-      <button class="btn btn-dark" onclick="fetchFromLink()" style="width:100%;margin:6px 0">Link එකෙන් Title + Photo Auto ගන්න</button>
-      <select id="mCat"><option value="Sinhala">Sinhala</option><option value="Chill">Chill</option><option value="Pop">Pop</option><option value="Party">Party</option><option value="Old">Old Hits</option></select>
-      <input id="mCount" placeholder="Ex: Single Song">
-      <button class="btn btn-green" onclick="saveManual()" style="width:100%;margin-top:8px">Save Playlist</button>
-      <div class="msg" id="manualMsg"></div>
-    </div>
-    <div id="panelList" style="display:none"><div id="listBox"></div><button class="btn btn-dark" onclick="clearAll()" style="width:100%;margin-top:10px;background:#ff5252;color:white">Delete All Custom</button></div>
-    <div class="design-by"><img src="logo.jpg" onerror="this.src='https://via.placeholder.com/42'"><div><b>DESIGN BY SASANKA</b><span>Crafted with care in Sri Lanka</span></div></div>
-    <div class="rf-footer">RENDERFLOW © 2026 - 2027 | WhatsApp: 071 53 75 553 / 077 59 79 930<br><a href="index.html" style="color:var(--gold);font-weight:800">Main Site</a> | <a href="https://wa.me/94715375553" target="_blank" style="color:#25D366;font-weight:800">WhatsApp</a></div>
-  </div>
+<div id="splash"><div style="font-size:28px;font-weight:900">RENDERFLOW <span style="color:#1ed760">MUSIC</span> • ADMIN</div><div style="color:rgba(255,255,255,0.6);font-size:13px">DASHBOARD LOADING...</div><div class="splash-bar"><i></i></div></div>
+<div class="glass" id="loginBox" style="text-align:center;margin-top:60px">
+  <h2 style="margin:0">Music Admin</h2>
+  <p style="color:rgba(255,255,255,0.6);font-size:13px">Password එක ගහලා Dashboard එක Open කරන්න</p>
+  <input type="password" id="adminPass" placeholder="Password - admin123" style="text-align:center" onkeydown="if(event.key==='Enter') checkAdmin()">
+  <button class="btn btn-green" onclick="checkAdmin()">Unlock Dashboard</button>
+  <p id="loginMsg" style="color:#ff6b6b;font-size:13px;font-weight:700;min-height:18px"></p>
+  <a href="music.html" style="color:#ffd700;font-size:13px;font-weight:700">Back to Music Site</a>
+</div>
+<div class="glass" id="dashBox" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Welcome back, Sasanka</h2><button onclick="adminLogout()" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:99px;font-weight:800;cursor:pointer">Logout</button></div>
+  <p style="font-size:12px;color:rgba(255,255,255,0.6)">Firebase Live Sync ON - Project: music-46f66 - Add කරපු ගමන් හැමෝටම පේනවා</p>
+  <h3>Add New Song / Playlist</h3>
+  <label style="font-size:12px;font-weight:800">Song / Playlist Name *</label>
+  <input id="plName" placeholder="Ex: Sinhala Love Songs">
+  <label style="font-size:12px;font-weight:800">Artist Name</label>
+  <input id="plArtist" placeholder="Ex: Yohani">
+  <label style="font-size:12px;font-weight:800">Category</label>
+  <select id="plCat"><option>Sinhala</option><option>Chill</option><option>Pop</option><option>Party</option><option>Old</option></select>
+  <label style="font-size:12px;font-weight:800">Type</label>
+  <select id="plType"><option value="video">Single Song (Video)</option><option value="playlist">Playlist (PL...)</option></select>
+  <label style="font-size:12px;font-weight:800">YouTube Link / ID *</label>
+  <input id="plId" placeholder="Ex: https://youtube.com/watch?v=LXb3EKWsInQ  හෝ  PL...">
+  <p style="font-size:11px;color:rgba(255,255,255,0.6)">YouTube Link එකම Paste කරන්න පුළුවන් - ID එක Auto ගන්නවා.</p>
+  <button class="btn btn-green" id="saveBtn" onclick="savePlaylist()">Save & Publish To Everyone</button>
+  <p id="saveMsg" style="font-size:13px;font-weight:700;min-height:18px"></p>
+  <h3>All Songs - හැමෝටම පේන ඒවා (<span id="count">0</span>)</h3>
+  <input id="searchAdmin" placeholder="Search song..." oninput="renderAdminList()">
+  <div id="adminList"></div>
+  <button class="btn btn-dark" onclick="loadAdminList()" style="margin-top:10px">Refresh List</button>
 </div>
 <script>
-function applyTheme(){ var t=localStorage.getItem('rf_music_admin_theme')||localStorage.getItem('rf_music_theme')||'dark'; if(t==='light') document.body.classList.add('light'); else document.body.classList.remove('light'); }
-function toggleTheme(){ var cur=document.body.classList.contains('light')?'light':'dark'; var next=cur==='dark'?'light':'dark'; localStorage.setItem('rf_music_admin_theme',next); localStorage.setItem('rf_music_theme',next); applyTheme(); }
-applyTheme();
-function getList(){ try{ return JSON.parse(localStorage.getItem('rf_music_playlists')||'[]'); }catch(e){ return []; } }
-function saveList(l){ localStorage.setItem('rf_music_playlists', JSON.stringify(l)); renderList(); }
-function showTab(t){ document.getElementById('tabSearch').classList.toggle('active', t==='search'); document.getElementById('tabManual').classList.toggle('active', t==='manual'); document.getElementById('tabList').classList.toggle('active', t==='list'); document.getElementById('panelSearch').style.display = t==='search' ? 'block' : 'none'; document.getElementById('panelManual').style.display = t==='manual' ? 'block' : 'none'; document.getElementById('panelList').style.display = t==='list' ? 'block' : 'none'; if(t==='list') renderList(); }
-function extractId(link){ if(!link) return ''; var m = link.match(/[?&]list=([A-Za-z0-9_-]+)/); if(m) return m[1]; var m2 = link.match(/[?&]v=([A-Za-z0-9_-]+)/); if(m2) return m2[1]; var m3 = link.match(/youtu\.be\/([A-Za-z0-9_-]+)/); if(m3) return m3[1]; var m4 = link.match(/shorts\/([A-Za-z0-9_-]+)/); if(m4) return m4[1]; return link.trim(); }
-function isPlaylistId(id){ return id.startsWith('PL') || id.startsWith('UU') || id.startsWith('OL'); }
-function cleanTitle(t){ return (t||'').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/<[^>]*>/g,''); }
-async function doSearch(){
-  var q = document.getElementById('q').value.trim(); var msg = document.getElementById('searchMsg'); var box = document.getElementById('results'); var fb = document.getElementById('fallbackBox');
-  if(!q){ msg.className='msg bad'; msg.innerText='මුලින් සින්දුවේ නම ගහන්න!'; return; }
-  var btn=document.getElementById('searchBtn'); btn.innerText='Searching...'; btn.disabled=true;
-  msg.className='msg'; msg.innerText='Searching... (API 5ක් try කරනවා)'; box.innerHTML=''; fb.style.display='none';
-  var type = document.getElementById('searchType').value;
-  var encQ = encodeURIComponent(q);
-  var apis = [
-    'https://yt.lemnoslife.com/noKey/search?part=snippet&type='+type+'&q='+encQ+'&maxResults=12',
-    'https://pipedapi.kavin.rocks/search?q='+encQ+'&filter='+type,
-    'https://inv.nadeko.net/api/v1/search?q='+encQ+'&type='+type,
-    'https://pipedapi-libre.kavin.rocks/search?q='+encQ+'&filter='+type,
-    'https://pipedapi.reallyaweso.me/search?q='+encQ+'&filter='+type
-  ];
-  for(var a=0; a<apis.length; a++){
-    try{
-      var controller = new AbortController(); var to = setTimeout(function(){ controller.abort(); }, 6000);
-      var res = await fetch(apis[a], {signal: controller.signal}); clearTimeout(to);
-      if(!res.ok) continue;
-      var data = await res.json(); var items = [];
-      if(data.items) items = data.items; else if(Array.isArray(data)) items = data; if(!items.length) continue;
-      var html=''; var count=0;
-      for(var i=0;i<items.length && count<12;i++){ var it=items[i]; var id='',title='',ch='',thumb='';
-        if(it.id && it.id.videoId){ id=it.id.videoId; title=cleanTitle(it.snippet.title); ch=it.snippet.channelTitle; thumb=it.snippet.thumbnails?.high?.url||it.snippet.thumbnails?.medium?.url||''; }
-        else if(it.id && it.id.playlistId){ id=it.id.playlistId; title=cleanTitle(it.snippet.title); ch=it.snippet.channelTitle; thumb=it.snippet.thumbnails?.high?.url||''; }
-        else if(it.type==='video'){ id=it.videoId; title=cleanTitle(it.title); ch=it.author; thumb=it.videoThumbnails?it.videoThumbnails[3].url:''; }
-        else if(it.type==='playlist'){ id=it.playlistId; title=cleanTitle(it.title); ch=it.author; thumb=it.playlistThumbnail||''; }
-        else if(it.url && it.url.indexOf('/watch')>=0){ id=it.url.split('v=')[1].split('&')[0]; title=cleanTitle(it.title); ch=it.uploaderName||''; thumb=it.thumbnail||''; }
-        else if(it.url && it.url.indexOf('/playlist')>=0){ id=it.url.split('list=')[1].split('&')[0]; title=cleanTitle(it.title); ch=it.uploaderName||''; thumb=it.thumbnail||''; }
-        if(!id) continue; count++;
-        var safeTitle=title.replace(/'/g,"").replace(/"/g,'');
-        var safeCh=(ch||'').replace(/'/g,"").replace(/"/g,'');
-        html+='<div class="result"><img src="'+thumb+'" onerror="this.src=\'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg\'"><div style="min-width:0;flex:1"><b>'+title+'</b><small>'+ch+' • '+(type==='playlist'?'Playlist':'Single Song')+'</small></div><button class="add" onclick="addFromSearch(\''+id+'\',\''+encodeURIComponent(safeTitle)+'\',\''+encodeURIComponent(safeCh)+'\',\''+thumb+'\',\''+type+'\')">+ Add</button></div>';
-      }
-      if(count>0){ msg.className='msg ok'; msg.innerText='හමු වුනා '+count+'ක් - Add ඔබන්න'; box.innerHTML=html; btn.innerText='Search'; btn.disabled=false; return; }
-    }catch(e){ console.log('API fail',a,e.message); }
+const firebaseConfig={apiKey:"AIzaSyDfIYFNCFUBw5oW6ZRERl84WdViyuvxL44",authDomain:"music-46f66.firebaseapp.com",projectId:"music-46f66",storageBucket:"music-46f66.firebasestorage.app",messagingSenderId:"438059140615",appId:"1:438059140615:web:1597463b8f8fc4c4ca8ca2",measurementId:"G-R7YTE0BGLT"};
+try{ firebase.initializeApp(firebaseConfig); }catch(e){}
+var db=null; try{ db=firebase.firestore(); }catch(e){}
+var ADMIN_PASS='admin123';
+var allSongs=[];
+localStorage.removeItem('rf_music_admin_ok');
+setTimeout(function(){ document.getElementById('splash').classList.add('hide'); },1500);
+function checkAdmin(){
+  var p=document.getElementById('adminPass').value;
+  var box=document.getElementById('loginBox');
+  if(p===ADMIN_PASS){
+    document.getElementById('loginMsg').style.color='#1ed760';
+    document.getElementById('loginMsg').innerText='Welcome! Opening Dashboard...';
+    setTimeout(function(){
+      box.style.display='none';
+      document.getElementById('dashBox').style.display='block';
+      loadAdminList();
+    },600);
+  } else {
+    document.getElementById('loginMsg').innerText='Wrong Password!';
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    document.getElementById('adminPass').value='';
   }
-  btn.innerText='Search'; btn.disabled=false;
-  msg.className='msg bad'; msg.innerText='Auto Search වැඩ කරේ නෑ - YouTube එක block කරනවා. පහළ විදිහෙන් කරන්න - ඒක 100% වැඩ කරනවා.';
-  fb.style.display='block';
-  document.getElementById('ytOpenBtn').onclick=function(){ window.open('https://www.youtube.com/results?search_query='+encQ,'_blank'); };
 }
-function addFromSearch(id, encTitle, encCh, thumb, type){ var title=decodeURIComponent(encTitle); var ch=decodeURIComponent(encCh)||'YouTube'; var cat=document.getElementById('searchCat').value; var list=getList(); list.unshift({name:title,artist:ch,cat:cat,count:type==='playlist'?'Playlist':'Single Song',pl:id,img:thumb||('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'),type:type==='playlist'?'playlist':'video'}); saveList(list); document.getElementById('searchMsg').className='msg ok'; document.getElementById('searchMsg').innerText='Add වුනා! - '+title; showTab('list'); }
-function addFromQuickLink(){
-  var link=document.getElementById('quickLink').value.trim();
-  if(!link){ alert('Link එක paste කරන්න!'); return; }
-  var id=extractId(link); var isPl=isPlaylistId(id);
-  document.getElementById('mLink').value=link;
-  document.getElementById('mName').value=document.getElementById('q').value || 'New Song';
-  fetchFromLink().then(function(){ saveManual(); });
+function adminLogout(){
+  document.getElementById('dashBox').style.display='none';
+  var lb=document.getElementById('loginBox'); lb.style.display='block';
+  document.getElementById('adminPass').value='';
+  document.getElementById('loginMsg').innerText='';
 }
-function autoFillFromLink(){
-  var link=document.getElementById('mLink').value.trim();
-  if(link.length>15 && !document.getElementById('mName').value) document.getElementById('mName').value='Loading...';
+function cleanId(raw){
+  raw=raw.trim();
+  if(raw.includes('list=')) return {id: raw.split('list=')[1].split('&')[0], type:'playlist'};
+  if(raw.includes('v=')) return {id: raw.split('v=')[1].split('&')[0], type:'video'};
+  if(raw.includes('youtu.be/')) return {id: raw.split('youtu.be/')[1].split('?')[0], type:'video'};
+  return {id: raw, type: document.getElementById('plType').value};
 }
-async function fetchFromLink(){
-  var link=document.getElementById('mLink').value.trim(); var msg=document.getElementById('manualMsg');
-  if(!link){ if(msg){ msg.className='msg bad'; msg.innerText='Link එක දාන්න!'; } return; }
-  var id=extractId(link); if(msg){ msg.className='msg'; msg.innerText='Title ගන්නවා...'; }
-  try{
-    var res=await fetch('https://noembed.com/embed?url=https://www.youtube.com/watch?v='+id);
-    var data=await res.json();
-    if(data && data.title){ document.getElementById('mName').value=data.title; document.getElementById('mArtist').value=data.author_name||''; if(msg){ msg.className='msg ok'; msg.innerText='Auto ගත්තා! දැන් Save කරන්න.'; } return; }
-  }catch(e){}
-  try{
-    var res2=await fetch('https://yt.lemnoslife.com/noKey/videos?part=snippet&id='+id); var d2=await res2.json(); var it=(d2.items && d2.items[0])||null;
-    if(it && it.snippet){ document.getElementById('mName').value=it.snippet.title||''; document.getElementById('mArtist').value=it.snippet.channelTitle||''; if(msg){ msg.className='msg ok'; msg.innerText='Auto ගත්තා!'; } return; }
-  }catch(e){}
-  if(msg){ msg.className='msg'; msg.innerText='Title ගන්න බැරි වුනා - අතින් ගහන්න. ID: '+id; }
-  if(!document.getElementById('mName').value || document.getElementById('mName').value==='Loading...') document.getElementById('mName').value='New Song';
+function savePlaylist(){
+  var name=document.getElementById('plName').value.trim();
+  var raw=document.getElementById('plId').value.trim();
+  var artist=document.getElementById('plArtist').value.trim()||'RENDERFLOW';
+  var cat=document.getElementById('plCat').value;
+  if(!name || !raw){ document.getElementById('saveMsg').style.color='#ff6b6b'; document.getElementById('saveMsg').innerText='Name + YouTube Link දෙකම ඕනේ!'; return; }
+  var cleaned=cleanId(raw);
+  var song={name:name, artist:artist, cat:cat, count:'100+ Songs', pl:cleaned.id, type:cleaned.type, img:'https://i.ytimg.com/vi/'+cleaned.id+'/hqdefault.jpg', createdAt:new Date().toISOString()};
+  if(cleaned.type==='playlist'){
+    var thumbs={Sinhala:'https://i.ytimg.com/vi/LXb3EKWsInQ/hqdefault.jpg',Chill:'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg',Pop:'https://i.ytimg.com/vi/kXYiU_JCYtU/hqdefault.jpg',Party:'https://i.ytimg.com/vi/3AtDnEC4zak/hqdefault.jpg',Old:'https://i.ytimg.com/vi/eKFTSSKCzWA/hqdefault.jpg'};
+    song.img=thumbs[cat]||thumbs['Sinhala'];
+  }
+  var btn=document.getElementById('saveBtn'); btn.innerText='Saving...'; btn.disabled=true;
+  if(db){
+    db.collection('music_playlists').add(song).then(function(){
+      document.getElementById('saveMsg').style.color='#1ed760';
+      document.getElementById('saveMsg').innerText='Saved! දැන් හැමෝටම Main Web එකේ පේනවා - Refresh ඕනේ නෑ, Live පේනවා.';
+      document.getElementById('plName').value=''; document.getElementById('plId').value=''; document.getElementById('plArtist').value='';
+      btn.innerText='Save & Publish To Everyone'; btn.disabled=false;
+      loadAdminList();
+    }).catch(function(e){
+      document.getElementById('saveMsg').style.color='#ff6b6b';
+      document.getElementById('saveMsg').innerText='Firebase Error: '+e.message+' - Firebase Rules Check කරන්න!';
+      btn.innerText='Save & Publish To Everyone'; btn.disabled=false;
+    });
+  } else {
+    document.getElementById('saveMsg').innerText='Firebase Connect වෙලා නෑ!';
+    btn.innerText='Save & Publish To Everyone'; btn.disabled=false;
+  }
 }
-function saveManual(){ var name=document.getElementById('mName').value.trim(); var artist=document.getElementById('mArtist').value.trim()||'RENDERFLOW'; var link=document.getElementById('mLink').value.trim(); var cat=document.getElementById('mCat').value; var count=document.getElementById('mCount').value.trim()||'Single Song'; var msg=document.getElementById('manualMsg'); if(!name || !link){ if(msg){ msg.className='msg bad'; msg.innerText='Name + Link දෙකම ඕනේ!'; } return; } var id=extractId(link); var list=getList(); list.unshift({name:name,artist:artist,cat:cat,count:count,pl:id,img:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',type:isPlaylistId(id)?'playlist':'video'}); saveList(list); if(msg){ msg.className='msg ok'; msg.innerText='Save වුනා!'; } document.getElementById('mName').value=''; document.getElementById('mLink').value=''; document.getElementById('mCount').value=''; document.getElementById('quickLink').value=''; showTab('list'); }
-function renderList(){ var list=getList(); document.getElementById('count').innerText=list.length; var box=document.getElementById('listBox'); if(!list.length){ box.innerHTML='<p style="color:var(--muted);text-align:center">තවම Custom සින්දු නෑ - Search කරලා add කරන්න</p>'; return; } box.innerHTML=list.map(function(p,i){ return '<div class="item"><img src="'+p.img+'"><div style="min-width:0;flex:1"><b>'+p.name+'</b><small>'+p.artist+' • '+p.cat+' • '+p.count+'</small></div><button class="del" onclick="delOne('+i+')">Delete</button></div>'; }).join(''); }
-function delOne(i){ var list=getList(); list.splice(i,1); saveList(list); }
-function clearAll(){ if(confirm('Custom ඔක්කොම delete කරන්නද?')){ localStorage.removeItem('rf_music_playlists'); renderList(); } }
-renderList();
+function loadAdminList(){
+  if(!db) return;
+  db.collection('music_playlists').orderBy('createdAt','desc').get().then(function(snap){
+    allSongs=[];
+    snap.forEach(function(d){ var data=d.data(); data._id=d.id; allSongs.push(data); });
+    renderAdminList();
+  });
+}
+function renderAdminList(){
+  var q=(document.getElementById('searchAdmin').value||'').toLowerCase();
+  var list=allSongs.filter(function(s){ return (s.name+' '+s.artist).toLowerCase().includes(q); });
+  document.getElementById('count').innerText=allSongs.length;
+  document.getElementById('adminList').innerHTML=list.map(function(s){
+    return '<div class="row"><img src="'+s.img+'"><div style="flex:1"><b>'+s.name+'</b><small>'+s.artist+' | '+s.cat+' | '+s.type+'</small></div><button onclick="delSong(\''+s._id+'\')" style="background:#ef4444;color:#fff;border:none;padding:8px 12px;border-radius:99px;font-weight:800;cursor:pointer">Delete</button></div>';
+  }).join('') || '<p style="text-align:center;color:rgba(255,255,255,0.6)">No songs yet - Add one above</p>';
+}
+function delSong(id){
+  if(!confirm('Delete this song? හැමෝගෙන්ම නැති වෙනවා!')) return;
+  db.collection('music_playlists').doc(id).delete().then(function(){ loadAdminList(); });
+}
 </script>
 </body>
 </html>
