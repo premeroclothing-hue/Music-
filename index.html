@@ -251,30 +251,4 @@ loadAuto();
 })();
 </script>
 </body>
-</html>e+'</b><span>'+t.artist+' • '+t.cat+'</span></div>'; }).join('') : '<p style="color:var(--muted)">No auto songs found. Add YouTube API Key.</p>';
-};
-window.loadMoreAuto=function(){ shown+=40; renderAuto(); };
-loadAuto();
-})();
-</script>
-</body>
-</html>
-}
-window.renderAuto=renderAuto;
-window.loadMoreAuto=function(){ shown+=40; renderAuto(); };
-window._autoVisible=[];
-loadAuto();
-// Search එකේදි Live YouTube Search
-var _t=null;
-document.getElementById('search').addEventListener('input', function(){
-  clearTimeout(_t); _t=setTimeout(async function(){
-    var q=document.getElementById('search').value.trim(); if(q.length<3) return;
-    var yt=await fetchYouTube('Search',q); var au=await fetchAudius('Search',q);
-    var extra=yt.concat(au).filter(function(t){ return !tracks.some(function(x){ return x.id===t.id && x.src===t.src; }); });
-    if(extra.length){ tracks=extra.concat(tracks); renderAuto(); }
-  },600);
-});
-})();
-</script>
-</body>
 </html>
