@@ -1,156 +1,347 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RENDERFLOW MUSIC - Admin</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#04120a;color:#fff;padding:16px}
-.glass{background:rgba(10,30,18,0.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.15);border-radius:22px;padding:20px;max-width:700px;margin:0 auto}
-input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;outline:none;margin:6px 0}
-input::placeholder{color:rgba(255,255,255,0.5)}
-select option{color:#000}
-.btn{border:none;border-radius:99px;padding:13px;font-weight:900;cursor:pointer;width:100%;font-size:14px}
-.btn-green{background:#1ed760;color:#000}
-.btn-red{background:#ef4444;color:#fff}
-.btn-dark{background:rgba(255,255,255,0.15);color:#fff}
-.row{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:12px;margin:8px 0;display:flex;gap:12px;align-items:center}
-.row img{width:56px;height:56px;border-radius:12px;object-fit:cover}
-.row b{display:block}.row small{color:rgba(255,255,255,0.65)}
-#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0f172a,#052e16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 0.5s}
-#splash.hide{opacity:0;visibility:hidden}
-.splash-bar{width:180px;height:5px;background:rgba(255,255,255,0.2);border-radius:99px;overflow:hidden}
-.splash-bar i{display:block;height:100%;width:0;background:#1ed760;animation:load 1.4s ease forwards}
-@keyframes load{to{width:100%}}
-#loginBox{animation:pop 0.5s ease both}
-@keyframes pop{from{transform:scale(0.95) translateY(10px);opacity:0}to{transform:scale(1);opacity:1}}
-#loginBox.shake{animation:shake 0.5s ease}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#04120a;--panel:rgba(10,30,18,0.6);--card:rgba(255,255,255,0.08);--text:#fff;--muted:rgba(255,255,255,0.65);--border:rgba(255,255,255,0.16);--green:#1ed760;--danger:#ff4d4d;--shadow:0 20px 50px rgba(0,0,0,0.45)}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.liquid-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(80px)}
+.blob1{width:480px;height:480px;background:#1ed760;opacity:.5;top:-120px;left:-100px;animation:f1 16s ease-in-out infinite}
+.blob2{width:400px;height:400px;background:#00c853;opacity:.35;bottom:-100px;right:-100px;animation:f1 20s ease-in-out infinite reverse}
+@keyframes f1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.15)}}
+.glass{background:var(--panel);backdrop-filter:blur(24px);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:24px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.hidden{display:none!important}
+h2{margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 13px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;outline:none;font-family:inherit}
+select option{background:#04120a;color:#fff}
+textarea{min-height:110px;resize:vertical}
+.btn{padding:11px 18px;border-radius:99px;border:none;font-weight:900;cursor:pointer;background:var(--green);color:#000;font-size:14px}
+.btn.alt{background:rgba(255,255,255,.14);color:#fff}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{width:100%;max-width:400px;padding:24px}
+.msg{font-size:13px;margin-top:10px;min-height:18px;color:var(--muted);word-break:break-word}
+.msg.err{color:var(--danger)}.msg.ok{color:var(--green)}
+.layout{display:grid;grid-template-columns:420px 1fr;gap:16px;margin-top:14px}
+.form,.list{padding:18px}
+.list{max-height:calc(100vh - 120px);overflow-y:auto}
+.cover-prev{width:96px;height:96px;border-radius:14px;object-fit:cover;background:rgba(255,255,255,.08)}
+.detect{font-size:12px;color:var(--green);margin-top:4px;min-height:16px}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--card);margin-bottom:8px}
+.item img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0}
+.item .meta{flex:1;min-width:0}
+.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.item small{color:var(--muted);font-size:11px}
+.tag{font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px;background:#3b82f6;color:#fff;text-transform:uppercase;margin-right:4px}
+.tag.youtube{background:#ff0000}.tag.spotify{background:#1DB954;color:#000}.tag.soundcloud{background:#ff5500}
+.mini{padding:7px 12px;font-size:12px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--green);border-radius:99px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.list{max-height:none}}
 </style>
 </head>
 <body>
-<div id="splash"><div style="font-size:28px;font-weight:900">RENDERFLOW <span style="color:#1ed760">MUSIC</span> • ADMIN</div><div style="color:rgba(255,255,255,0.6);font-size:13px">DASHBOARD LOADING...</div><div class="splash-bar"><i></i></div></div>
-<div class="glass" id="loginBox" style="text-align:center;margin-top:60px">
-  <h2 style="margin:0">Music Admin</h2>
-  <p style="color:rgba(255,255,255,0.6);font-size:13px">Password එක ගහලා Dashboard එක Open කරන්න</p>
-  <input type="password" id="adminPass" placeholder="Password - admin123" style="text-align:center" onkeydown="if(event.key==='Enter') checkAdmin()">
-  <button class="btn btn-green" onclick="checkAdmin()">Unlock Dashboard</button>
-  <p id="loginMsg" style="color:#ff6b6b;font-size:13px;font-weight:700;min-height:18px"></p>
-  <a href="music.html" style="color:#ffd700;font-size:13px;font-weight:700">Back to Music Site</a>
+<div class="liquid-bg"><div class="blob blob1"></div><div class="blob blob2"></div></div>
+
+<!-- Login -->
+<div class="center" id="viewLogin">
+  <div class="box glass">
+    <h2>RENDERFLOW <span style="color:var(--green)">Admin</span></h2>
+    <label>Email</label><input id="loginEmail" type="email" autocomplete="username">
+    <label>Password</label><input id="loginPass" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button class="btn" id="loginBtn">Login</button><a href="index.html"><button class="btn alt" type="button">Back to site</button></a></div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
 </div>
-<div class="glass" id="dashBox" style="display:none">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Welcome back, Sasanka</h2><button onclick="adminLogout()" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:99px;font-weight:800;cursor:pointer">Logout</button></div>
-  <p style="font-size:12px;color:rgba(255,255,255,0.6)">Firebase Live Sync ON - Project: music-46f66 - Add කරපු ගමන් හැමෝටම පේනවා</p>
-  <h3>Add New Song / Playlist</h3>
-  <label style="font-size:12px;font-weight:800">Song / Playlist Name *</label>
-  <input id="plName" placeholder="Ex: Sinhala Love Songs">
-  <label style="font-size:12px;font-weight:800">Artist Name</label>
-  <input id="plArtist" placeholder="Ex: Yohani">
-  <label style="font-size:12px;font-weight:800">Category</label>
-  <select id="plCat"><option>Sinhala</option><option>Chill</option><option>Pop</option><option>Party</option><option>Old</option></select>
-  <label style="font-size:12px;font-weight:800">Type</label>
-  <select id="plType"><option value="video">Single Song (Video)</option><option value="playlist">Playlist (PL...)</option></select>
-  <label style="font-size:12px;font-weight:800">YouTube Link / ID *</label>
-  <input id="plId" placeholder="Ex: https://youtube.com/watch?v=LXb3EKWsInQ  හෝ  PL...">
-  <p style="font-size:11px;color:rgba(255,255,255,0.6)">YouTube Link එකම Paste කරන්න පුළුවන් - ID එක Auto ගන්නවා.</p>
-  <button class="btn btn-green" id="saveBtn" onclick="savePlaylist()">Save & Publish To Everyone</button>
-  <p id="saveMsg" style="font-size:13px;font-weight:700;min-height:18px"></p>
-  <h3>All Songs - හැමෝටම පේන ඒවා (<span id="count">0</span>)</h3>
-  <input id="searchAdmin" placeholder="Search song..." oninput="renderAdminList()">
-  <div id="adminList"></div>
-  <button class="btn btn-dark" onclick="loadAdminList()" style="margin-top:10px">Refresh List</button>
+
+<!-- Not authorized -->
+<div class="center hidden" id="viewDenied">
+  <div class="box glass">
+    <h2>Not authorized</h2>
+    <p class="msg err" id="deniedMsg"></p>
+    <button class="btn alt" id="deniedLogout">Logout</button>
+  </div>
 </div>
+
+<!-- Dashboard -->
+<div class="wrap hidden" id="viewDash">
+  <div class="glass row" style="padding:12px 18px;justify-content:space-between">
+    <b style="font-size:18px">RENDERFLOW <span style="color:var(--green)">Admin</span> <small id="whoami" style="color:var(--muted);font-weight:600"></small></b>
+    <div class="row"><a href="index.html"><button class="btn alt mini">View site</button></a><button class="btn alt mini" id="logoutBtn">Logout</button></div>
+  </div>
+
+  <div class="layout">
+    <div class="form glass">
+      <h2 id="formTitle">Add Song</h2>
+      <label>Song / Playlist name *</label><input id="fName" maxlength="150">
+      <label>Artist</label><input id="fArtist" maxlength="150">
+      <label>Category</label>
+      <select id="fCat"><option>Sinhala</option><option>Chill</option><option>Pop</option><option>Party</option><option>Old</option></select>
+      <label>Link or ID * (YouTube video/playlist, Spotify track/album/playlist, SoundCloud, direct .mp3)</label>
+      <input id="fLink" placeholder="Paste link here">
+      <div class="detect" id="detect"></div>
+      <label>Cover image URL</label><input id="fImg" placeholder="https://...">
+      <label>...or upload cover image (auto-resized to max 800px)</label>
+      <input type="file" id="fFile" accept="image/*">
+      <div class="row" style="margin-top:8px"><img class="cover-prev" id="coverPrev" alt="cover"></div>
+      <label><input type="checkbox" id="fUpcoming" style="width:auto;margin-right:6px">Upcoming release</label>
+      <input id="fRelease" maxlength="50" placeholder="Release date (e.g. 2027-01-15)">
+      <label>Lyrics (optional, synced format: [mm:ss] line)</label>
+      <textarea id="fLyrics" maxlength="30000" placeholder="[00:00] First line&#10;[00:08] Second line"></textarea>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="saveBtn">Save</button>
+        <button class="btn alt hidden" id="cancelBtn" type="button">Cancel edit</button>
+      </div>
+      <div class="msg" id="formMsg"></div>
+    </div>
+
+    <div class="list glass">
+      <h2>Songs <small id="count" style="color:var(--muted)"></small></h2>
+      <input id="adminSearch" placeholder="Search..." style="margin-bottom:10px">
+      <div id="items"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyDfIYFNCFUBw5oW6ZRERl84WdViyuvxL44",authDomain:"music-46f66.firebaseapp.com",projectId:"music-46f66",storageBucket:"music-46f66.firebasestorage.app",messagingSenderId:"438059140615",appId:"1:438059140615:web:1597463b8f8fc4c4ca8ca2",measurementId:"G-R7YTE0BGLT"};
-try{ firebase.initializeApp(firebaseConfig); }catch(e){}
-var db=null; try{ db=firebase.firestore(); }catch(e){}
-var ADMIN_PASS='admin123';
-var allSongs=[];
-localStorage.removeItem('rf_music_admin_ok');
-setTimeout(function(){ document.getElementById('splash').classList.add('hide'); },1500);
-function checkAdmin(){
-  var p=document.getElementById('adminPass').value;
-  var box=document.getElementById('loginBox');
-  if(p===ADMIN_PASS){
-    document.getElementById('loginMsg').style.color='#1ed760';
-    document.getElementById('loginMsg').innerText='Welcome! Opening Dashboard...';
-    setTimeout(function(){
-      box.style.display='none';
-      document.getElementById('dashBox').style.display='block';
-      loadAdminList();
-    },600);
-  } else {
-    document.getElementById('loginMsg').innerText='Wrong Password!';
-    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
-    document.getElementById('adminPass').value='';
+"use strict";
+const firebaseConfig = {
+  apiKey: "AIzaSyCmtf8sb7NfjdqY2M1M84hkSshP0CH1Jn4",
+  authDomain: "renderflow-music.firebaseapp.com",
+  projectId: "renderflow-music",
+  storageBucket: "renderflow-music.firebasestorage.app",
+  messagingSenderId: "228379305655",
+  appId: "1:228379305655:web:dabe2cc348c847f4c74f32"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore(), storage = firebase.storage();
+const COL = "music_playlists";
+const FALLBACK_IMG = "https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg";
+const $ = id => document.getElementById(id);
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+function safeImage(url) {
+  try { const u = new URL(String(url || "")); if (u.protocol === "https:" || u.protocol === "http:") return u.href; } catch (e) {}
+  return FALLBACK_IMG;
+}
+function setMsg(el, text, cls) { el.textContent = text || ""; el.className = "msg" + (cls ? " " + cls : ""); }
+function show(view) { ["viewLogin", "viewDenied", "viewDash"].forEach(v => $(v).classList.toggle("hidden", v !== view)); }
+
+/* Same parser as index.html */
+function parseMedia(input) {
+  const s = String(input || "").trim();
+  if (!s) return null;
+  let m = s.match(/^spotify:(track|album|playlist):([A-Za-z0-9]+)$/);
+  if (m) return { source: "spotify", mediaType: m[1], mediaId: m[2], rawUrl: "" };
+  let u = null;
+  try { u = new URL(s); } catch (e) {}
+  if (u && (u.protocol === "https:" || u.protocol === "http:")) {
+    const h = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+    if (h === "open.spotify.com") {
+      m = u.pathname.match(/\/(track|album|playlist)\/([A-Za-z0-9]+)/);
+      if (m) return { source: "spotify", mediaType: m[1], mediaId: m[2], rawUrl: "" };
+    }
+    if (h === "youtu.be") {
+      const id = u.pathname.slice(1).split("/")[0];
+      if (/^[\w-]{11}$/.test(id)) return { source: "youtube", mediaType: "video", mediaId: id, rawUrl: "" };
+    }
+    if (h === "youtube.com" || h === "music.youtube.com") {
+      const v = u.searchParams.get("v"), list = u.searchParams.get("list");
+      const pm = u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/);
+      if (v && /^[\w-]{11}$/.test(v)) return { source: "youtube", mediaType: "video", mediaId: v, rawUrl: "" };
+      if (pm) return { source: "youtube", mediaType: "video", mediaId: pm[1], rawUrl: "" };
+      if (list) return { source: "youtube", mediaType: "playlist", mediaId: list, rawUrl: "" };
+    }
+    if (h.endsWith("soundcloud.com")) return { source: "soundcloud", mediaType: "track", mediaId: s, rawUrl: s };
+    if (/\.(mp3|m4a|aac|ogg|oga|wav|flac|opus)$/i.test(u.pathname)) return { source: "audio", mediaType: "audio", mediaId: s, rawUrl: s };
+    return null;
   }
+  if (/^(PL|OL|UU|FL)[\w-]{10,}$/.test(s)) return { source: "youtube", mediaType: "playlist", mediaId: s, rawUrl: "" };
+  if (/^[\w-]{11}$/.test(s)) return { source: "youtube", mediaType: "video", mediaId: s, rawUrl: "" };
+  return null;
 }
-function adminLogout(){
-  document.getElementById('dashBox').style.display='none';
-  var lb=document.getElementById('loginBox'); lb.style.display='block';
-  document.getElementById('adminPass').value='';
-  document.getElementById('loginMsg').innerText='';
+function detectText(p) {
+  if (!p) return "";
+  return "Detected: " + p.source.toUpperCase() + " " + p.mediaType + (p.source === "soundcloud" || p.source === "audio" ? "" : " • " + p.mediaId);
 }
-function cleanId(raw){
-  raw=raw.trim();
-  if(raw.includes('list=')) return {id: raw.split('list=')[1].split('&')[0], type:'playlist'};
-  if(raw.includes('v=')) return {id: raw.split('v=')[1].split('&')[0], type:'video'};
-  if(raw.includes('youtu.be/')) return {id: raw.split('youtu.be/')[1].split('?')[0], type:'video'};
-  return {id: raw, type: document.getElementById('plType').value};
-}
-function savePlaylist(){
-  var name=document.getElementById('plName').value.trim();
-  var raw=document.getElementById('plId').value.trim();
-  var artist=document.getElementById('plArtist').value.trim()||'RENDERFLOW';
-  var cat=document.getElementById('plCat').value;
-  if(!name || !raw){ document.getElementById('saveMsg').style.color='#ff6b6b'; document.getElementById('saveMsg').innerText='Name + YouTube Link දෙකම ඕනේ!'; return; }
-  var cleaned=cleanId(raw);
-  var song={name:name, artist:artist, cat:cat, count:'100+ Songs', pl:cleaned.id, type:cleaned.type, img:'https://i.ytimg.com/vi/'+cleaned.id+'/hqdefault.jpg', createdAt:new Date().toISOString()};
-  if(cleaned.type==='playlist'){
-    var thumbs={Sinhala:'https://i.ytimg.com/vi/LXb3EKWsInQ/hqdefault.jpg',Chill:'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg',Pop:'https://i.ytimg.com/vi/kXYiU_JCYtU/hqdefault.jpg',Party:'https://i.ytimg.com/vi/3AtDnEC4zak/hqdefault.jpg',Old:'https://i.ytimg.com/vi/eKFTSSKCzWA/hqdefault.jpg'};
-    song.img=thumbs[cat]||thumbs['Sinhala'];
+
+/* ---------- Auth ---------- */
+let unsub = null, items = [], editingId = null, pendingFile = null;
+
+$("loginBtn").onclick = async () => {
+  const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
+  if (!email || !pass) { setMsg($("loginMsg"), "Enter email and password", "err"); return; }
+  $("loginBtn").disabled = true; setMsg($("loginMsg"), "Signing in...");
+  try { await auth.signInWithEmailAndPassword(email, pass); setMsg($("loginMsg"), ""); }
+  catch (e) { setMsg($("loginMsg"), "Login failed: " + (e.code || e.message), "err"); }
+  $("loginBtn").disabled = false;
+};
+$("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = () => auth.signOut();
+$("deniedLogout").onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(async user => {
+  if (unsub) { unsub(); unsub = null; }
+  if (!user) { items = []; show("viewLogin"); return; }
+  try {
+    const snap = await db.collection("admins").doc(user.uid).get();
+    if (!snap.exists) {
+      $("deniedMsg").textContent = "This account (" + (user.email || user.uid) + ") is not in the admins collection. UID: " + user.uid;
+      show("viewDenied"); return;
+    }
+  } catch (e) {
+    $("deniedMsg").textContent = "Admin check failed: " + (e.code || e.message);
+    show("viewDenied"); return;
   }
-  var btn=document.getElementById('saveBtn'); btn.innerText='Saving...'; btn.disabled=true;
-  if(db){
-    db.collection('music_playlists').add(song).then(function(){
-      document.getElementById('saveMsg').style.color='#1ed760';
-      document.getElementById('saveMsg').innerText='Saved! දැන් හැමෝටම Main Web එකේ පේනවා - Refresh ඕනේ නෑ, Live පේනවා.';
-      document.getElementById('plName').value=''; document.getElementById('plId').value=''; document.getElementById('plArtist').value='';
-      btn.innerText='Save & Publish To Everyone'; btn.disabled=false;
-      loadAdminList();
-    }).catch(function(e){
-      document.getElementById('saveMsg').style.color='#ff6b6b';
-      document.getElementById('saveMsg').innerText='Firebase Error: '+e.message+' - Firebase Rules Check කරන්න!';
-      btn.innerText='Save & Publish To Everyone'; btn.disabled=false;
-    });
-  } else {
-    document.getElementById('saveMsg').innerText='Firebase Connect වෙලා නෑ!';
-    btn.innerText='Save & Publish To Everyone'; btn.disabled=false;
+  $("whoami").textContent = user.email || "";
+  show("viewDash");
+  unsub = db.collection(COL).onSnapshot(snap => {
+    items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+    items.sort((a, b) => ((b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0)));
+    renderList();
+  }, err => setMsg($("formMsg"), "Live sync error: " + (err.code || err.message), "err"));
+});
+
+/* ---------- List ---------- */
+function renderList() {
+  const q = $("adminSearch").value.toLowerCase().trim();
+  const shown = items.filter(x => (String(x.name) + " " + String(x.artist) + " " + String(x.cat)).toLowerCase().includes(q));
+  $("count").textContent = "(" + shown.length + "/" + items.length + ")";
+  $("items").innerHTML = shown.length ? shown.map(x => {
+    const src = ["youtube", "spotify", "soundcloud", "audio"].includes(x.source) ? x.source : "youtube";
+    return `<div class="item">
+      <img src="${esc(safeImage(x.img))}" alt="" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">
+      <div class="meta"><b>${esc(x.name)}</b><small><span class="tag ${esc(src)}">${esc(src)}</span>${esc(x.artist || "")} • ${esc(x.cat || "")}${x.upcoming ? " • UPCOMING" : ""}</small></div>
+      <button class="btn alt mini" data-edit="${esc(x.id)}">Edit</button>
+      <button class="btn danger mini" data-del="${esc(x.id)}">Delete</button>
+    </div>`;
+  }).join("") : '<p style="color:var(--muted)">No songs.</p>';
+}
+$("adminSearch").addEventListener("input", renderList);
+$("items").addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (ed) startEdit(ed.dataset.edit);
+  if (del) deleteSong(del.dataset.del);
+});
+
+/* ---------- Form ---------- */
+function resetForm() {
+  editingId = null; pendingFile = null;
+  ["fName", "fArtist", "fLink", "fImg", "fRelease", "fLyrics"].forEach(id => { $(id).value = ""; });
+  $("fCat").value = "Sinhala"; $("fUpcoming").checked = false; $("fFile").value = "";
+  $("coverPrev").src = FALLBACK_IMG; $("detect").textContent = "";
+  $("formTitle").textContent = "Add Song"; $("saveBtn").textContent = "Save";
+  $("cancelBtn").classList.add("hidden");
+}
+function startEdit(id) {
+  const x = items.find(i => i.id === id); if (!x) return;
+  resetForm(); editingId = id;
+  $("fName").value = x.name || ""; $("fArtist").value = x.artist || "";
+  const cats = Array.from($("fCat").options).map(o => o.value);
+  $("fCat").value = cats.includes(x.cat) ? x.cat : "Sinhala";
+  let link = x.rawUrl || x.mediaId || x.pl || "";
+  if (x.source === "spotify" && /^[A-Za-z0-9]+$/.test(link)) link = "https://open.spotify.com/" + (x.mediaType || "track") + "/" + link;
+  else if (x.source === "youtube" && /^[\w-]{11}$/.test(link)) link = "https://www.youtube.com/watch?v=" + link;
+  else if (x.source === "youtube" && /^(PL|OL|UU|FL)/.test(link)) link = "https://www.youtube.com/playlist?list=" + link;
+  $("fLink").value = link; $("detect").textContent = detectText(parseMedia(link));
+  $("fImg").value = x.img || ""; $("coverPrev").src = safeImage(x.img);
+  $("fUpcoming").checked = Boolean(x.upcoming); $("fRelease").value = x.releaseDate || "";
+  $("fLyrics").value = x.lyrics || "";
+  $("formTitle").textContent = "Edit Song"; $("saveBtn").textContent = "Update";
+  $("cancelBtn").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("cancelBtn").onclick = () => { resetForm(); setMsg($("formMsg"), ""); };
+$("fLink").addEventListener("input", () => {
+  const p = parseMedia($("fLink").value);
+  $("detect").textContent = $("fLink").value.trim() ? (p ? detectText(p) : "Not recognised yet") : "";
+  if (p && p.source === "youtube" && p.mediaType === "video" && !$("fImg").value.trim() && !pendingFile) {
+    $("coverPrev").src = "https://i.ytimg.com/vi/" + p.mediaId + "/hqdefault.jpg";
   }
+});
+$("fImg").addEventListener("input", () => { $("coverPrev").src = safeImage($("fImg").value); });
+$("fFile").addEventListener("change", () => {
+  const f = $("fFile").files[0];
+  if (!f) { pendingFile = null; return; }
+  if (!/^image\//.test(f.type)) { setMsg($("formMsg"), "Choose an image file", "err"); $("fFile").value = ""; return; }
+  pendingFile = f;
+  $("coverPrev").src = URL.createObjectURL(f);
+});
+
+async function compressImage(file, max = 800, q = 0.85) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("Image compress failed")), "image/jpeg", q));
 }
-function loadAdminList(){
-  if(!db) return;
-  db.collection('music_playlists').orderBy('createdAt','desc').get().then(function(snap){
-    allSongs=[];
-    snap.forEach(function(d){ var data=d.data(); data._id=d.id; allSongs.push(data); });
-    renderAdminList();
-  });
+async function uploadCover(file) {
+  const blob = await compressImage(file);
+  const path = "covers/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".jpg";
+  const ref = storage.ref(path);
+  await ref.put(blob, { contentType: "image/jpeg" });
+  return ref.getDownloadURL();
 }
-function renderAdminList(){
-  var q=(document.getElementById('searchAdmin').value||'').toLowerCase();
-  var list=allSongs.filter(function(s){ return (s.name+' '+s.artist).toLowerCase().includes(q); });
-  document.getElementById('count').innerText=allSongs.length;
-  document.getElementById('adminList').innerHTML=list.map(function(s){
-    return '<div class="row"><img src="'+s.img+'"><div style="flex:1"><b>'+s.name+'</b><small>'+s.artist+' | '+s.cat+' | '+s.type+'</small></div><button onclick="delSong(\''+s._id+'\')" style="background:#ef4444;color:#fff;border:none;padding:8px 12px;border-radius:99px;font-weight:800;cursor:pointer">Delete</button></div>';
-  }).join('') || '<p style="text-align:center;color:rgba(255,255,255,0.6)">No songs yet - Add one above</p>';
+
+$("saveBtn").onclick = async () => {
+  const name = $("fName").value.trim(), link = $("fLink").value.trim();
+  if (!name) { setMsg($("formMsg"), "Name is required", "err"); return; }
+  const media = parseMedia(link);
+  if (!media) { setMsg($("formMsg"), "Link / ID not recognised", "err"); return; }
+  $("saveBtn").disabled = true;
+  try {
+    let img = $("fImg").value.trim();
+    if (pendingFile) { setMsg($("formMsg"), "Uploading cover..."); img = await uploadCover(pendingFile); }
+    if (!img && media.source === "youtube" && media.mediaType === "video") img = "https://i.ytimg.com/vi/" + media.mediaId + "/hqdefault.jpg";
+    if (img && safeImage(img) === FALLBACK_IMG && img !== FALLBACK_IMG) throw new Error("Cover URL must start with http(s)://");
+
+    const payload = {
+      name, artist: $("fArtist").value.trim() || "RENDERFLOW", cat: $("fCat").value,
+      source: media.source, mediaType: media.mediaType, mediaId: media.mediaId, rawUrl: media.rawUrl || "",
+      img: img || "", upcoming: $("fUpcoming").checked, releaseDate: $("fRelease").value.trim(),
+      lyrics: $("fLyrics").value, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    setMsg($("formMsg"), "Saving...");
+    if (editingId) await db.collection(COL).doc(editingId).update(payload);
+    else await db.collection(COL).add({ ...payload, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    setMsg($("formMsg"), editingId ? "Updated ✓" : "Added ✓", "ok");
+    resetForm();
+  } catch (e) {
+    setMsg($("formMsg"), "Save failed: " + (e.code || e.message), "err");
+  }
+  $("saveBtn").disabled = false;
+};
+
+async function deleteSong(id) {
+  const x = items.find(i => i.id === id); if (!x) return;
+  if (!confirm('Delete "' + x.name + '"? This cannot be undone.')) return;
+  try {
+    await db.collection(COL).doc(id).delete();
+    if (typeof x.img === "string" && x.img.includes("firebasestorage")) {
+      try { await storage.refFromURL(x.img).delete(); } catch (e) {} /* best effort */
+    }
+    if (editingId === id) resetForm();
+    setMsg($("formMsg"), "Deleted ✓", "ok");
+  } catch (e) { setMsg($("formMsg"), "Delete failed: " + (e.code || e.message), "err"); }
 }
-function delSong(id){
-  if(!confirm('Delete this song? හැමෝගෙන්ම නැති වෙනවා!')) return;
-  db.collection('music_playlists').doc(id).delete().then(function(){ loadAdminList(); });
-}
+
+resetForm();
 </script>
 </body>
 </html>
